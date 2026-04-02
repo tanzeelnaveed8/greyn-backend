@@ -300,15 +300,18 @@ process.on('SIGTERM', () => {
   });
 });
 
-process.on('SIGINT', () => {
-  console.log('\n⚠️  SIGINT signal received: closing HTTP server');
-  server.close(() => {
-    console.log('✅ HTTP server closed');
-    mongoose.connection.close(false, () => {
-      console.log('✅ MongoDB connection closed');
-      process.exit(0);
-    });
-  });
+process.on("SIGINT", async () => {
+  console.log("⚠️ SIGINT signal received: closing HTTP server");
+
+  try {
+    await server.close(); // HTTP server close
+    await mongoose.connection.close(); // MongoDB connection close
+    console.log("✅ HTTP server and MongoDB connection closed");
+    process.exit(0);
+  } catch (err) {
+    console.error(err);
+    process.exit(1);
+  }
 });
 
 // Handle unhandled promise rejections
